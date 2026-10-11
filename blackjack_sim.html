@@ -476,7 +476,7 @@
   <div class="log" id="log"></div>
 
   <div class="footer-note">
-    Game info: single hand per round, 6-deck shoe. The dealer stands on all 17s and checks for blackjack when showing a ten or an Ace. Machine mode reshuffles before every hand; Table mode keeps one shoe and reshuffles at about 75% penetration. Blackjack payout is selectable (2:1, 3:2, or 6:5). In Machine mode a 3:2 blackjack pays in whole 25c steps, rounded down (a 25c bet pays 25c). Martingale mode doubles the bet after a loss and resets to your chosen denomination after a win; a push repeats the same bet. Flat mode keeps the base bet constant regardless of outcome. A double-down win pays even money on the doubled bet (not double-counted). Splitting is available in Table mode only: pairs can be re-split up to 4 hands, doubling after a split is allowed, and split Aces get one card each and can’t be re-split. Auto and Fast modes always use standard basic strategy. Manual mode shows whether your decisions matched basic strategy.
+    Game info: single hand per round, 6-deck shoe. The dealer stands on all 17s and checks for blackjack when showing a ten or an Ace. Machine mode reshuffles before every hand; Table mode keeps one shoe and reshuffles at about 75% penetration. Blackjack payout is selectable (2:1, 3:2, or 6:5). In Machine mode all money stays in whole 25c steps: blackjack payouts round down (a 25c bet pays 25c) and custom bets are set in 25c steps. Martingale mode doubles the bet after a loss and resets to your chosen denomination after a win; a push repeats the same bet. Flat mode keeps the base bet constant regardless of outcome. A double-down win pays even money on the doubled bet (not double-counted). Splitting is available in Table mode only: pairs can be re-split up to 4 hands, doubling after a split is allowed, and split Aces get one card each and can’t be re-split. Auto and Fast modes always use standard basic strategy. Manual mode shows whether your decisions matched basic strategy.
   </div>
   </div>
 
@@ -817,7 +817,26 @@ function canAffordBet() {
 }
 
 // ---------- Round flow ----------
+// Machine mode keeps all money in whole 25c steps.
+function toQuarter(n) { return Math.floor(n * 4 + 1e-9) / 4; }
+
+function normalizeMachineMoney() {
+  if (gameType !== 'machine') return;
+  const odd = bankroll - toQuarter(bankroll);
+  if (odd > 0.0001) { // odd change carried over from Table mode
+    bankroll = toQuarter(bankroll);
+    const last = bankrollHistory.length - 1;
+    bankrollHistory[last] = bankroll;
+    if (last > 0 && handDeltas[last] !== null) handDeltas[last] -= odd;
+    logLine(`Machine mode uses whole 25c: ${money(odd)} of odd change set aside.`, 'push');
+  }
+  const bet = Math.max(0.25, Math.min(toQuarter(baseBet), toQuarter(bankroll)));
+  if (bet !== baseBet) { baseBet = bet; el('custom-bet-input').value = baseBet.toFixed(2); }
+  if (currentBet !== toQuarter(currentBet)) currentBet = Math.max(baseBet, toQuarter(currentBet));
+}
+
 function startRound() {
+  normalizeMachineMoney();
   if (!canAffordBet()) {
     let msg = `Can't cover the ${money(currentBet)} bet with ${money(bankroll)} left. Session stopped.`;
     if (bettingStyle === 'martingale' && currentLossStreak > 0) {
@@ -876,7 +895,7 @@ function settleHand(outcome, cards, bet, allowBonus, labelPrefix) {
   if (outcome === 'blackjack' && allowBonus) {
     netChange = bet * blackjackPayout;
     // machines pay in whole quarters: a 3:2 blackjack on a 25c bet pays 25c, not 37.5c
-    if (gameType === 'machine' && blackjackPayout === 1.5) netChange = Math.floor(netChange * 4 + 1e-9) / 4;
+    if (gameType === 'machine') netChange = toQuarter(netChange);
     bankroll += netChange;
     const label = blackjackPayout === 2 ? '2:1' : blackjackPayout === 1.5 ? '3:2' : '6:5';
     resultText = `Blackjack! +${money(netChange)} (${label})`;
@@ -1591,6 +1610,15 @@ el('btn-custom-bet-apply').addEventListener('click', () => {
   if (val > bankroll) {
     val = Math.floor(bankroll * 100) / 100;
     note = `(capped to your bankroll, ${money(val)})`;
+  }
+  if (gameType === 'machine') {
+    const q = toQuarter(val);
+    if (q < 0.25) {
+      el('custom-bet-note').textContent = '(machine bets start at $0.25)';
+      return;
+    }
+    if (q !== val) note = `(machine bets are in 25c steps, set to ${money(q)})`;
+    val = q;
   }
   if (val < 0.01) {
     el('custom-bet-note').textContent = '(bankroll too low to bet)';
