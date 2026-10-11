@@ -476,7 +476,7 @@
   <div class="log" id="log"></div>
 
   <div class="footer-note">
-    Game info: single hand per round, 6-deck shoe. The dealer stands on all 17s and checks for blackjack when showing a ten or an Ace. Machine mode reshuffles before every hand; Table mode keeps one shoe and reshuffles at about 75% penetration. Blackjack payout is selectable (2:1, 3:2, or 6:5). Martingale mode doubles the bet after a loss and resets to your chosen denomination after a win; a push repeats the same bet. Flat mode keeps the base bet constant regardless of outcome. A double-down win pays even money on the doubled bet (not double-counted). Splitting is available in Table mode only: pairs can be re-split up to 4 hands, doubling after a split is allowed, and split Aces get one card each and can’t be re-split. Auto and Fast modes always use standard basic strategy. Manual mode shows whether your decisions matched basic strategy.
+    Game info: single hand per round, 6-deck shoe. The dealer stands on all 17s and checks for blackjack when showing a ten or an Ace. Machine mode reshuffles before every hand; Table mode keeps one shoe and reshuffles at about 75% penetration. Blackjack payout is selectable (2:1, 3:2, or 6:5). In Machine mode a 3:2 blackjack pays in whole 25c steps, rounded down (a 25c bet pays 25c). Martingale mode doubles the bet after a loss and resets to your chosen denomination after a win; a push repeats the same bet. Flat mode keeps the base bet constant regardless of outcome. A double-down win pays even money on the doubled bet (not double-counted). Splitting is available in Table mode only: pairs can be re-split up to 4 hands, doubling after a split is allowed, and split Aces get one card each and can’t be re-split. Auto and Fast modes always use standard basic strategy. Manual mode shows whether your decisions matched basic strategy.
   </div>
   </div>
 
@@ -875,6 +875,8 @@ function settleHand(outcome, cards, bet, allowBonus, labelPrefix) {
 
   if (outcome === 'blackjack' && allowBonus) {
     netChange = bet * blackjackPayout;
+    // machines pay in whole quarters: a 3:2 blackjack on a 25c bet pays 25c, not 37.5c
+    if (gameType === 'machine' && blackjackPayout === 1.5) netChange = Math.floor(netChange * 4 + 1e-9) / 4;
     bankroll += netChange;
     const label = blackjackPayout === 2 ? '2:1' : blackjackPayout === 1.5 ? '3:2' : '6:5';
     resultText = `Blackjack! +${money(netChange)} (${label})`;
