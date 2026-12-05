@@ -2,6 +2,8 @@
 
 ### [▶ Play it now](https://cubicobelus.github.io/blackjack-simulator/blackjack_sim.html)
 
+![Blackjack Simulator settings: speed, betting style, payout and bet size.](preview.jpg)
+
 A browser-based blackjack simulator built with HTML, CSS, and JavaScript.
 
 ## Features
