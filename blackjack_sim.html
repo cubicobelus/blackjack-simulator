@@ -372,6 +372,7 @@
 <div class="wrap">
   <h1>Blackjack Simulator</h1>
   <div class="subtitle">$100 buy-in &middot; blackjack payout selectable below &middot; dealer hits to 17</div>
+  <div class="credit" style="text-align:center;font-size:0.62rem;letter-spacing:0.22em;color:var(--white);opacity:0.3;margin:-16px 0 22px">A GAME BY CUBICOBELUS</div>
 
   <div class="tab-toggle" style="border-bottom:none;">
     <button class="tab-btn gametype-btn active" data-gametype="machine">Machine</button>
@@ -1794,6 +1795,22 @@ el('btn-split').addEventListener('mouseleave', () => {
 
 updateStats();
 updateCountDisplay();
+</script>
+<!-- Phone notice: shown on touch-first devices, every visit, nothing stored. -->
+<div id="phoneNotice" style="display:none;position:fixed;inset:0;z-index:99999;place-items:center;background:rgba(0,0,0,.82);padding:24px;font:16px/1.5 'Helvetica Neue',Arial,sans-serif;color:#f5f5f2;text-align:center">
+  <div style="max-width:320px;background:#141414;border:1px solid #d4af37;border-radius:8px;padding:22px">
+    <div style="color:#d4af37;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;font-size:0.9rem;margin-bottom:8px">Best on a computer</div>
+    <div style="opacity:.8;font-size:0.9rem;margin-bottom:16px">Blackjack Simulator is made for a computer screen. It works on a phone, but it's cramped.</div>
+    <button type="button" style="font:inherit;font-weight:700;padding:8px 18px;border:1px solid #d4af37;border-radius:4px;background:#d4af37;color:#0a0a0a;cursor:pointer">Play anyway</button>
+  </div>
+</div>
+<script>
+(function () {
+  var n = document.getElementById('phoneNotice');
+  if (!n || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
+  n.style.display = 'grid';
+  n.querySelector('button').addEventListener('click', function () { n.style.display = 'none'; });
+})();
 </script>
 </body>
 </html>
