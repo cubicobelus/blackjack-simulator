@@ -1,10 +1,14 @@
 # Blackjack Simulator
 
-### [▶ Play it now](https://cubicobelus.github.io/blackjack-simulator/blackjack_sim.html)
+Practise blackjack basic strategy and card counting, track a bankroll and test betting systems with fast simulation. One HTML file, no build step, no dependencies.
 
 ![Blackjack Simulator settings: speed, betting style, payout and bet size.](preview.jpg)
 
-A browser-based blackjack simulator built with HTML, CSS, and JavaScript.
+## Play
+
+**[▶ Play in your browser](https://cubicobelus.github.io/blackjack-simulator/blackjack_sim.html)**: nothing to download or install.
+
+To run it offline, download `blackjack_sim.html` (open the file on GitHub and click "Download raw file", or use Code > Download ZIP) and open it in any modern browser. It is one self-contained file and needs no internet connection.
 
 ## Features
 
@@ -33,14 +37,6 @@ A browser-based blackjack simulator built with HTML, CSS, and JavaScript.
 - Pairs can be re-split up to 4 hands, and doubling after a split is allowed; split Aces get one card each and can't be re-split
 - Auto and Fast modes always play basic strategy; Manual mode tells you whether each decision matched it
 
-## Running
+## License
 
-**Play online:** use the link at the top, no download needed.
-
-**Or run it locally:** download `blackjack_sim.html` (open the file on GitHub and click "Download raw file", or use Code > Download ZIP) and open it in any modern web browser. It is a single self-contained file, so no install or internet connection is needed.
-
-## Built With
-
-- HTML5
-- CSS3
-- Vanilla JavaScript
+MIT, see LICENSE.
