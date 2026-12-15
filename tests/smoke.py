@@ -7,7 +7,7 @@ Passing prints "smoke: all N checks passed" and exits 0.
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 
-PAGES = ["blackjack_sim.html"]
+PAGES = ["index.html"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES = {"desktop": dict(viewport={"width": 1280, "height": 720}),
          "phone": dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)}
@@ -41,6 +41,15 @@ def main():
                 for msg in problems:
                     failures.append(f"{page_name} ({size}): {msg}")
                 ctx.close()
+        # the old address still forwards to the game, keeping anything after it
+        ctx = browser.new_context()
+        page = ctx.new_page()
+        checks += 1
+        page.goto(base + "blackjack_sim.html?x=1#y", wait_until="load")
+        page.wait_for_timeout(800)
+        if not page.url.endswith("/?x=1#y"):
+            failures.append(f"blackjack_sim.html does not forward to the game (ended at {page.url})")
+        ctx.close()
         browser.close()
     srv.shutdown()
     if failures:

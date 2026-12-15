@@ -6,9 +6,9 @@ Practise blackjack basic strategy and card counting, track a bankroll and test b
 
 ## Play
 
-**[▶ Play in your browser](https://cubicobelus.github.io/blackjack-simulator/blackjack_sim.html)**: nothing to download or install.
+**[▶ Play in your browser](https://cubicobelus.github.io/blackjack-simulator/)**: nothing to download or install.
 
-To run it offline, download `blackjack_sim.html` (open the file on GitHub and click "Download raw file", or use Code > Download ZIP) and open it in any modern browser. It is one self-contained file and needs no internet connection.
+To run it offline, download `index.html` (open the file on GitHub and click "Download raw file", or use Code > Download ZIP) and open it in any modern browser. It is one self-contained file and needs no internet connection.
 
 ## Features
 
