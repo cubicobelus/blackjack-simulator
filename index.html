@@ -871,7 +871,7 @@ function startRound() {
   } else if (shoe.length <= CUT_CARD_REMAINING) {
     // cut card reached: shuffle between rounds, never in the middle of one
     buildShoe();
-    logLine('Cut card reached — shoe reshuffled, count reset to 0.');
+    logLine('Cut card reached: shoe reshuffled, count reset to 0.');
   }
   playerCards = [drawCard(), drawCard()];
   dealerCards = [drawCard(), drawCard()];
@@ -937,7 +937,7 @@ function settleHand(outcome, cards, bet, allowBonus, labelPrefix) {
   bankrollHistory.push(bankroll);
   handDeltas.push(netChange + insuranceNet); // fold any insurance result into the hand it belongs to
   insuranceNet = 0;
-  logLine(`${labelPrefix}Hand ${handsPlayed}: player ${handTotal(cards).total}, dealer ${handTotal(dealerCards).total} — ${resultText} (bankroll ${money(bankroll)})`, resultClass);
+  logLine(`${labelPrefix}Hand ${handsPlayed}: player ${handTotal(cards).total}, dealer ${handTotal(dealerCards).total}: ${resultText} (bankroll ${money(bankroll)})`, resultClass);
   el('table-area').classList.remove('result-win', 'result-loss', 'result-push');
   el('table-area').classList.add('result-' + resultKind);
   return { netChange, resultKind };
@@ -970,7 +970,7 @@ function resolveSplitRound() {
     else if (dTotal > pTotal) outcome = 'loss';
     else if (dTotal < pTotal) outcome = 'win';
     else outcome = 'push';
-    const { netChange } = settleHand(outcome, hand.cards, hand.bet, false, `Split ${idx + 1} — `);
+    const { netChange } = settleHand(outcome, hand.cards, hand.bet, false, `Split ${idx + 1}: `);
     netTotal += netChange;
   });
 
@@ -1105,7 +1105,7 @@ function loadActiveSplitHand() {
   const canResplit = canSplitActive();
   pairSplitCorrect = canResplit ? pairShouldSplit(playerCards) : null; // grade a possible re-split like a first-move pair
   firstDecisionPending = canResplit;
-  el('message').textContent = `Split hand ${activeSplit + 1} of ${splitHands.length} — Bet: ${money(hand.bet)}`;
+  el('message').textContent = `Split hand ${activeSplit + 1} of ${splitHands.length}. Bet: ${money(hand.bet)}`;
   renderHands(true);
   el('btn-hit').disabled = false;
   el('btn-stand').disabled = false;
@@ -1226,11 +1226,11 @@ el('btn-insurance').addEventListener('click', () => {
     const netGain = insuranceBet * 2;
     bankroll += netGain;
     insuranceNet += netGain;
-    logLine(`Insurance: dealer had blackjack — insurance pays 2:1 (+${money(netGain)})`, 'win');
+    logLine(`Insurance: dealer had blackjack, insurance pays 2:1 (+${money(netGain)})`, 'win');
   } else {
     bankroll -= insuranceBet;
     insuranceNet -= insuranceBet;
-    logLine(`Insurance: dealer did not have blackjack — insurance lost (-${money(insuranceBet)})`, 'loss');
+    logLine(`Insurance: dealer did not have blackjack, insurance lost (-${money(insuranceBet)})`, 'loss');
   }
   updateStats();
   updateInsuranceButton();
@@ -1666,7 +1666,7 @@ document.querySelectorAll('.denom-btn').forEach(btn => {
 function lockSetup() {
   if (handsPlayed === 0 && !roundActive) return; // allow until first round actually starts
   document.querySelectorAll('.denom-btn, .toggle-btn').forEach(b => b.disabled = true);
-  el('lock-note').textContent = '(locked — reset to change)';
+  el('lock-note').textContent = '(locked, reset to change)';
 }
 
 function unlockSetup() {
@@ -1771,7 +1771,7 @@ keyMap.forEach(({ id, key, label }) => {
 const insuranceTooltip = el('insurance-tooltip');
 el('btn-insurance').addEventListener('mouseenter', () => {
   const rect = el('btn-insurance').getBoundingClientRect();
-  insuranceTooltip.textContent = 'Insurance (6) — only +EV if you\u2019re counting cards and the count says so';
+  insuranceTooltip.textContent = 'Insurance (6): only +EV if you\u2019re counting cards and the count says so';
   insuranceTooltip.style.left = (rect.left + rect.width / 2) + 'px';
   insuranceTooltip.style.top = (rect.top - 34) + 'px';
   insuranceTooltip.style.transform = 'translateX(-50%)';
